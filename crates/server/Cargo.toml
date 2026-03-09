@@ -1,0 +1,13 @@
+[package]
+name = "server"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+shared = { path = "../shared" }
+serde.workspace = true
+tokio = { version = "1.12", features = ["full"] }
+
+
+[dev-dependencies]
+anyhow = "1"
