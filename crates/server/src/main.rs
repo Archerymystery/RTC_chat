@@ -7,7 +7,7 @@ use state::AppState;
 #[tokio::main]
 async fn main() {
     dotenvy::dotenv().ok();
-    let shared_state = AppState::new();
+    let shared_state = AppState::new().await;
     let app = routes::create_router(shared_state);
     let addr = "127.0.0.1:8080";
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
