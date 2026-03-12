@@ -18,7 +18,7 @@ pub enum ServerMessage {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RegistrationRequest {
     pub email: String,
-    pub passworld: String,
+    pub password: String,
     pub public_key: String,
     pub username: String,
 }

@@ -22,7 +22,7 @@ pub async fn registration_handler(
         &state.db,
         &payload.username,
         &payload.email,
-        &hash(payload.passworld, 15).unwrap(),
+        &hash(payload.password, 15).unwrap(),
         &payload.public_key,
     )
     .await
