@@ -1,6 +1,9 @@
 use crate::{
     handlers::{
-        http::{http_handler, login_handler, registration_handler},
+        http::{
+            auth::{login_handler, registration_handler, resend_handler, verify_handler},
+            http_handler,
+        },
         ws::ws_handler,
     },
     state::SharedState,
