@@ -7,15 +7,9 @@ use crate::{
     state::SharedState,
     types::{RegisterError, ResendCodeStatus, VerifyCodeStatus},
 };
-use axum::{
-    Json,
-    extract::State,
-    http::{StatusCode, status},
-    response::IntoResponse,
-};
+use axum::{Json, extract::State, http::StatusCode, response::IntoResponse};
 use bcrypt::hash;
 use rand::{self, RngExt};
-use serde::{Deserialize, Serialize};
 use shared::types::{
     RegistrationRequest, RegistrationResponse, ResendRequest, ResendResponse, VerifyRequest,
     VerifyResponse,

@@ -3,7 +3,7 @@ use chrono::{DateTime, Duration, Utc};
 use crate::types::{ResendCodeStatus, VerifyCodeStatus};
 use anyhow::Result;
 use shared::types::UserId;
-use sqlx::{PgPool, Row, query, types::uuid::timestamp};
+use sqlx::{PgPool, Row};
 pub async fn save_verification_code(pool: &PgPool, user_id: UserId, code: &str) -> Result<()> {
     let query = "INSERT INTO email_verifications (user_id, code, expires_at) VALUES ($1, $2, $3)";
     let expires_at = Utc::now() + Duration::minutes(15);
@@ -15,7 +15,7 @@ pub async fn save_verification_code(pool: &PgPool, user_id: UserId, code: &str) 
         .await?;
     Ok(())
 }
-pub async fn verify_code(pool: &PgPool, user_id: UserId, code: &str) -> Result<(VerifyCodeStatus)> {
+pub async fn verify_code(pool: &PgPool, user_id: UserId, code: &str) -> Result<VerifyCodeStatus> {
     let query = "SELECT id,code,expires_at FROM email_verifications WHERE user_id = $1;";
     let rows = sqlx::query(query).bind(user_id.0).fetch_all(pool).await?;
     for row in rows {
@@ -39,7 +39,7 @@ pub async fn verify_code(pool: &PgPool, user_id: UserId, code: &str) -> Result<(
     }
     Ok(VerifyCodeStatus::InvalidCode)
 }
-pub async fn can_resend_code(pool: &PgPool, user_id: UserId) -> Result<(ResendCodeStatus)> {
+pub async fn can_resend_code(pool: &PgPool, user_id: UserId) -> Result<ResendCodeStatus> {
     let query = "SELECT is_verified FROM users WHERE id = $1";
     let row = sqlx::query(query)
         .bind(user_id.0 as i64)
@@ -65,5 +65,5 @@ pub async fn can_resend_code(pool: &PgPool, user_id: UserId) -> Result<(ResendCo
             });
         }
     }
-    Ok((ResendCodeStatus::Allowed))
+    Ok(ResendCodeStatus::Allowed)
 }
