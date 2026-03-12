@@ -33,3 +33,8 @@ pub enum UserIdentifier {
     Id(UserId),
     Email(String),
 }
+#[derive(Debug)]
+pub enum GetUserError {
+    NotFound,
+    DbError(sqlx::Error),
+}

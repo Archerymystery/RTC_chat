@@ -1,7 +1,7 @@
-use crate::types::{RegisterError, User, UserIdentifier};
+use crate::types::{GetUserError, RegisterError, User, UserIdentifier};
 use anyhow::Result;
 use shared::types::UserId;
-use sqlx::{PgPool, Row, error::ErrorKind};
+use sqlx::{Error as SqlxError, PgPool, Row, error::ErrorKind};
 
 pub async fn create_user(
     pool: &PgPool,
@@ -34,23 +34,23 @@ pub async fn create_user(
     let id: i64 = row.get("id");
     Ok(UserId(id))
 }
-pub async fn get_user(pool: &PgPool, identifier: UserIdentifier) -> Result<User> {
+pub async fn get_user(pool: &PgPool, identifier: UserIdentifier) -> Result<User, GetUserError> {
     let row = match identifier {
         UserIdentifier::Id(id) => sqlx::query("SELECT * FROM users WHERE id = $1")
             .bind(id.0)
             .fetch_one(pool)
             .await
             .map_err(|e| match e {
-                sqlx::Error::RowNotFound => anyhow::anyhow!("User not found"),
-                _ => anyhow::anyhow!("Database error: {e}"),
+                SqlxError::RowNotFound => GetUserError::NotFound,
+                e => GetUserError::DbError(e),
             })?,
         UserIdentifier::Email(email) => sqlx::query("SELECT * FROM users WHERE email = $1")
             .bind(email)
             .fetch_one(pool)
             .await
             .map_err(|e| match e {
-                sqlx::Error::RowNotFound => anyhow::anyhow!("User not found"),
-                _ => anyhow::anyhow!("Database error: {e}"),
+                SqlxError::RowNotFound => GetUserError::NotFound,
+                e => GetUserError::DbError(e),
             })?,
     };
     Ok(User {

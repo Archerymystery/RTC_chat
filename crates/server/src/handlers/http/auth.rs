@@ -5,7 +5,7 @@ use crate::{
     },
     email::send_code,
     state::SharedState,
-    types::{RegisterError, ResendCodeStatus, UserIdentifier, VerifyCodeStatus},
+    types::{GetUserError, RegisterError, ResendCodeStatus, UserIdentifier, VerifyCodeStatus},
 };
 use axum::{Json, extract::State, http::StatusCode, response::IntoResponse};
 use bcrypt::hash;
@@ -74,6 +74,12 @@ pub async fn resend_handler(
         Ok(ResendCodeStatus::Allowed) => {
             let user = match get_user(&state.db, UserIdentifier::Id(payload.user_id)).await {
                 Ok(u) => u,
+                Err(GetUserError::NotFound) => {
+                    return (
+                        StatusCode::UNAUTHORIZED,
+                        Json(ResendResponse::Error("Invalid user id".to_owned())),
+                    );
+                }
                 Err(_) => {
                     return (
                         StatusCode::INTERNAL_SERVER_ERROR,
