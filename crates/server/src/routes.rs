@@ -18,6 +18,8 @@ pub fn create_router(state: SharedState) -> Router {
         .route("/", get(http_handler))
         .route("/auth/registration", post(registration_handler))
         .route("/auth/login", post(login_handler))
+        .route("/auth/verify", post(verify_handler))
+        .route("/auth/resend", post(resend_handler))
         .route("/ws", get(ws_handler))
         .with_state(state)
 }
