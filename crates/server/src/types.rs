@@ -14,6 +14,7 @@ pub enum ResendCodeStatus {
     TooSoon { seconds_remaining: i64 },
 }
 #[derive(Debug)]
+#[allow(dead_code)]
 pub struct User {
     pub id: UserId,
     pub username: String,
