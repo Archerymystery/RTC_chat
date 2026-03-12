@@ -7,7 +7,7 @@ use axum::{
     response::IntoResponse,
 };
 use futures_util::{SinkExt, StreamExt};
-use shared::types::{ChatId, ClientMessage, ServerMessage, UserId};
+use shared::types::{ClientMessage, ServerMessage, UserId};
 use tokio::sync::mpsc;
 
 pub async fn ws_handler(
