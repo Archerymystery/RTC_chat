@@ -12,9 +12,19 @@ futures-util = "0.3.32"
 anyhow = "1"
 axum = { version = "0.8.8", features = ["ws"] }
 serde_json = "1.0.149"
-jsonwebtoken = "10.3.0"
+jsonwebtoken = { version = "10.3.0", features = ["rust_crypto"] }
 dotenvy = "0.15.7"
-sqlx = { version = "0.8.6", features = ["postgres", "runtime-tokio-rustls"] }
+sqlx = { version = "0.8.6", features = [
+    "postgres",
+    "runtime-tokio-rustls",
+    "uuid",
+    "chrono",
+] }
+chrono = "0.4.44"
+lettre = "0.11.19"
+rand = "0.10.0"
+bcrypt = "0.19.0"
+rustls = { version = "0.23.37", features = ["ring"] }
 
 
 [dev-dependencies]
