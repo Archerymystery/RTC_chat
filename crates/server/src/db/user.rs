@@ -1,4 +1,4 @@
-use crate::types::{RegisterError, User};
+use crate::types::{RegisterError, User, UserIdentifier};
 use anyhow::Result;
 use shared::types::UserId;
 use sqlx::{PgPool, Row, error::ErrorKind};
@@ -34,12 +34,25 @@ pub async fn create_user(
     let id: i64 = row.get("id");
     Ok(UserId(id))
 }
-pub async fn get_user(pool: &PgPool, user_id: UserId) -> Result<User> {
-    let query = "SELECT * FROM users WHERE id = $1";
-    let row = sqlx::query(query)
-        .bind(user_id.0 as i64)
-        .fetch_one(pool)
-        .await?;
+pub async fn get_user(pool: &PgPool, identifier: UserIdentifier) -> Result<User> {
+    let row = match identifier {
+        UserIdentifier::Id(id) => sqlx::query("SELECT * FROM users WHERE id = $1")
+            .bind(id.0)
+            .fetch_one(pool)
+            .await
+            .map_err(|e| match e {
+                sqlx::Error::RowNotFound => anyhow::anyhow!("User not found"),
+                _ => anyhow::anyhow!("Database error: {e}"),
+            })?,
+        UserIdentifier::Email(email) => sqlx::query("SELECT * FROM users WHERE email = $1")
+            .bind(email)
+            .fetch_one(pool)
+            .await
+            .map_err(|e| match e {
+                sqlx::Error::RowNotFound => anyhow::anyhow!("User not found"),
+                _ => anyhow::anyhow!("Database error: {e}"),
+            })?,
+    };
     Ok(User {
         id: UserId(row.get("id")),
         username: row.get("username"),

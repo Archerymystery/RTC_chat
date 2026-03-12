@@ -29,3 +29,7 @@ pub enum VerifyCodeStatus {
     Success,
     InvalidCode,
 }
+pub enum UserIdentifier {
+    Id(UserId),
+    Email(String),
+}

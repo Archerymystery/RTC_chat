@@ -5,7 +5,7 @@ use crate::{
     },
     email::send_code,
     state::SharedState,
-    types::{RegisterError, ResendCodeStatus, VerifyCodeStatus},
+    types::{RegisterError, ResendCodeStatus, UserIdentifier, VerifyCodeStatus},
 };
 use axum::{Json, extract::State, http::StatusCode, response::IntoResponse};
 use bcrypt::hash;
@@ -72,7 +72,7 @@ pub async fn resend_handler(
     let status = can_resend_code(&state.db, payload.user_id).await;
     match status {
         Ok(ResendCodeStatus::Allowed) => {
-            let user = match get_user(&state.db, payload.user_id).await {
+            let user = match get_user(&state.db, UserIdentifier::Id(payload.user_id)).await {
                 Ok(u) => u,
                 Err(_) => {
                     return (
