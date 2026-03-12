@@ -1,24 +1,8 @@
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub struct UserId(pub u64);
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub struct UserId(pub i64);
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub struct ChatId(pub u64);
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct User {
-    pub username: String,
-    pub email: String,
-    pub id: UserId,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Chat {
-    pub chat_name: String,
-    pub id: ChatId,
-    pub users: Vec<UserId>,
-}
 #[derive(Deserialize, Debug)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum ClientMessage {
@@ -35,4 +19,31 @@ pub enum ServerMessage {
 pub struct RegistrationRequest {
     pub email: String,
     pub passworld: String,
+    pub public_key: String,
+    pub username: String,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum RegistrationResponse {
+    Success { user_id: UserId },
+    Error(String),
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct VerifyRequest {
+    pub user_id: UserId,
+    pub code: String,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum VerifyResponse {
+    Success,
+    InvalidCode,
+    Error(String),
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ResendRequest {
+    pub user_id: UserId,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum ResendResponse {
+    Success,
+    Error(String),
 }
