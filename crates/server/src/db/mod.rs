@@ -1,4 +1,5 @@
 use sqlx::PgPool;
+mod email_verification;
 mod user;
 pub async fn create_pool() -> PgPool {
     let database_url = std::env::var("DATABASE_URL").expect("DATABASE_URL not set");
