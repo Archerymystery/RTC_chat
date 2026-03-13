@@ -2,12 +2,6 @@ use chrono::{DateTime, Utc};
 use shared::types::UserId;
 
 #[derive(Debug)]
-pub enum RegisterError {
-    UsernameTaken,
-    EmailTaken,
-    DbError(sqlx::Error),
-}
-#[derive(Debug)]
 pub enum ResendCodeStatus {
     Allowed,
     AlreadyVerified,
@@ -32,9 +26,4 @@ pub enum VerifyCodeStatus {
 pub enum UserIdentifier {
     Id(UserId),
     Email(String),
-}
-#[derive(Debug)]
-pub enum GetUserError {
-    NotFound,
-    DbError(sqlx::Error),
 }
