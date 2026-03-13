@@ -26,7 +26,10 @@ pub async fn registration_handler(
         Ok(h) => h,
         Err(e) => {
             error!(err = ?e, "Failed to hash password");
-            return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+            return (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(RegistrationResponse::InternalServerError),
+            );
         }
     };
 
@@ -51,25 +54,19 @@ pub async fn registration_handler(
                 StatusCode::CREATED,
                 Json(RegistrationResponse::Success { user_id }),
             )
-                .into_response()
         }
         Err(Error::UsernameTaken) => (
             StatusCode::CONFLICT,
-            Json(RegistrationResponse::Error(
-                "Username already taken".to_string(),
-            )),
-        )
-            .into_response(),
-        Err(Error::EmailTaken) => (
-            StatusCode::CONFLICT,
-            Json(RegistrationResponse::Error(
-                "Email already taken".to_string(),
-            )),
-        )
-            .into_response(),
+            Json(RegistrationResponse::UsernameTaken),
+        ),
+        Err(Error::EmailTaken) => (StatusCode::CONFLICT, Json(RegistrationResponse::EmailTaken)),
+
         Err(e) => {
             error!(err = ?e, "registration_handler create_user failed");
-            StatusCode::INTERNAL_SERVER_ERROR.into_response()
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(RegistrationResponse::InternalServerError),
+            )
         }
     }
 }
@@ -85,7 +82,7 @@ pub async fn verify_handler(
             error!(err = ?e, user_id = payload.user_id.0, "verify_handler failed");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(VerifyResponse::Error("INTERNAL_SERVER_ERROR".to_owned())),
+                Json(VerifyResponse::InternalServerError),
             )
         }
     }
@@ -102,14 +99,14 @@ pub async fn resend_handler(
                 Err(Error::UserNotFound) => {
                     return (
                         StatusCode::UNAUTHORIZED,
-                        Json(ResendResponse::Error("Invalid user id".to_owned())),
+                        Json(ResendResponse::InternalServerError),
                     );
                 }
                 Err(e) => {
                     error!(err = ?e, user_id = payload.user_id.0, "resend_handler get_user failed");
                     return (
                         StatusCode::INTERNAL_SERVER_ERROR,
-                        Json(ResendResponse::Error("INTERNAL_SERVER_ERROR".to_owned())),
+                        Json(ResendResponse::InternalServerError),
                     );
                 }
             };
@@ -120,7 +117,7 @@ pub async fn resend_handler(
                 error!(err = ?e, user_id = payload.user_id.0, "resend_handler save_verification_code failed");
                 return (
                     StatusCode::INTERNAL_SERVER_ERROR,
-                    Json(ResendResponse::Error("INTERNAL_SERVER_ERROR".to_owned())),
+                    Json(ResendResponse::InternalServerError),
                 );
             }
             if let Err(e) = send_code(&state.mailer, &user.email, &code.to_string()).await {
@@ -130,20 +127,19 @@ pub async fn resend_handler(
         }
         Ok(ResendCodeStatus::AlreadyVerified) => (
             StatusCode::BAD_REQUEST,
-            Json(ResendResponse::Error("User is verified".to_owned())),
+            Json(ResendResponse::AlreadyVerified),
         ),
         Ok(ResendCodeStatus::TooSoon { seconds_remaining }) => (
             StatusCode::BAD_REQUEST,
-            Json(ResendResponse::Error(format!(
-                "Wait {} seconds",
-                seconds_remaining
-            ))),
+            Json(ResendResponse::TooSoon {
+                seconds: seconds_remaining,
+            }),
         ),
         Err(e) => {
             error!(err = ?e, user_id = payload.user_id.0, "resend_handler can_resend_code failed");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ResendResponse::Error("INTERNAL_SERVER_ERROR".to_owned())),
+                Json(ResendResponse::InternalServerError),
             )
         }
     }
@@ -158,14 +154,14 @@ pub async fn login_handler(
         Err(Error::UserNotFound) => {
             return (
                 StatusCode::UNAUTHORIZED,
-                Json(LoginResponse::Error("Invalid email or password".to_owned())),
+                Json(LoginResponse::InvalidCredentials),
             );
         }
         Err(e) => {
             error!(err = ?e, email = &payload.email, "login_handler get_user failed");
             return (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(LoginResponse::Error("INTERNAL_SERVER_ERROR".to_owned())),
+                Json(LoginResponse::InternalServerError),
             );
         }
     };
@@ -179,13 +175,13 @@ pub async fn login_handler(
         ),
         Ok(false) => (
             StatusCode::UNAUTHORIZED,
-            Json(LoginResponse::Error("Invalid email or password".to_owned())),
+            Json(LoginResponse::InvalidCredentials),
         ),
         Err(e) => {
             error!(err = ?e, "login_handler bcrypt verify failed");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(LoginResponse::Error("INTERNAL_SERVER_ERROR".to_owned())),
+                Json(LoginResponse::InternalServerError),
             )
         }
     }

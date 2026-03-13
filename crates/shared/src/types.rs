@@ -25,7 +25,9 @@ pub struct RegistrationRequest {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum RegistrationResponse {
     Success { user_id: UserId },
-    Error(String),
+    UsernameTaken,
+    EmailTaken,
+    InternalServerError,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct VerifyRequest {
@@ -36,7 +38,8 @@ pub struct VerifyRequest {
 pub enum VerifyResponse {
     Success,
     InvalidCode,
-    Error(String),
+    InvalidId,
+    InternalServerError,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ResendRequest {
@@ -45,7 +48,9 @@ pub struct ResendRequest {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum ResendResponse {
     Success,
-    Error(String),
+    AlreadyVerified,
+    TooSoon { seconds: i64 },
+    InternalServerError,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LoginRequest {
@@ -55,5 +60,6 @@ pub struct LoginRequest {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum LoginResponse {
     Success { jwt: String },
-    Error(String),
+    InvalidCredentials,
+    InternalServerError,
 }
