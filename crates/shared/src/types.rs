@@ -47,3 +47,13 @@ pub enum ResendResponse {
     Success,
     Error(String),
 }
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LoginRequest {
+    pub email: String,
+    pub password: String,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum LoginResponse {
+    Success { jwt: String },
+    Error(String),
+}

@@ -1,4 +1,5 @@
 use crate::{
+    auth::create_token,
     db::{
         email_verification::{can_resend_code, save_verification_code, verify_code},
         user::{create_user, get_user},
@@ -8,11 +9,11 @@ use crate::{
     types::{GetUserError, RegisterError, ResendCodeStatus, UserIdentifier, VerifyCodeStatus},
 };
 use axum::{Json, extract::State, http::StatusCode, response::IntoResponse};
-use bcrypt::hash;
+use bcrypt::{hash, verify};
 use rand::{self, RngExt};
 use shared::types::{
-    RegistrationRequest, RegistrationResponse, ResendRequest, ResendResponse, VerifyRequest,
-    VerifyResponse,
+    LoginRequest, LoginResponse, RegistrationRequest, RegistrationResponse, ResendRequest,
+    ResendResponse, VerifyRequest, VerifyResponse,
 };
 pub async fn registration_handler(
     State(state): State<SharedState>,
@@ -110,6 +111,49 @@ pub async fn resend_handler(
     }
 }
 
-pub async fn login_handler() -> impl IntoResponse {
-    (StatusCode::OK, "Hello from HTTP!")
+pub async fn login_handler(
+    State(state): State<SharedState>,
+    Json(payload): Json<LoginRequest>,
+) -> impl IntoResponse {
+    let user = match get_user(&state.db, UserIdentifier::Email(payload.email)).await {
+        Ok(user) => user,
+        Err(GetUserError::NotFound) => {
+            return (
+                StatusCode::UNAUTHORIZED,
+                Json(LoginResponse::Error("Invalid email or password".to_owned())),
+            );
+        }
+        Err(GetUserError::DbError(e)) => {
+            eprintln!("Error in login_handler: {e:?}");
+            return (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(LoginResponse::Error("INTERNAL_SERVER_ERROR".to_owned())),
+            );
+        }
+    };
+    match verify(&payload.password, &user.password_hash) {
+        Ok(is_valid) => match is_valid {
+            true => {
+                return (
+                    StatusCode::OK,
+                    Json(LoginResponse::Success {
+                        jwt: create_token(user.id),
+                    }),
+                );
+            }
+            false => {
+                return (
+                    StatusCode::UNAUTHORIZED,
+                    Json(LoginResponse::Error("Invalid email or password".to_owned())),
+                );
+            }
+        },
+        Err(e) => {
+            eprintln!("Error in login_handler: {e:?}");
+            return (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(LoginResponse::Error("INTERNAL_SERVER_ERROR".to_owned())),
+            );
+        }
+    };
 }
