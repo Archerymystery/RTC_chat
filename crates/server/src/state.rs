@@ -5,6 +5,8 @@ use shared::types::UserId;
 use sqlx::PgPool;
 use std::{collections::HashMap, sync::Arc};
 use tokio::sync::{Mutex, mpsc};
+use tracing::error;
+
 pub type Tx = mpsc::UnboundedSender<Message>;
 pub type SharedState = Arc<AppState>;
 
@@ -17,8 +19,19 @@ pub struct AppState {
 impl AppState {
     pub async fn new() -> SharedState {
         let db = create_pool().await;
-        sqlx::migrate!().run(&db).await.expect("Migration failed");
-        let mailer = smtp_init().await.unwrap();
+
+        if let Err(e) = sqlx::migrate!().run(&db).await {
+            error!(err = ?e, "Migration failed");
+            panic!("Migration failed: {e}");
+        }
+
+        let mailer = match smtp_init().await {
+            Ok(m) => m,
+            Err(e) => {
+                error!(err = ?e, "Failed to initialize SMTP");
+                panic!("Failed to initialize SMTP: {e}");
+            }
+        };
         Arc::new(Self {
             db,
             mailer,
