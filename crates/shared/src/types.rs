@@ -15,11 +15,33 @@ pub enum ServerMessage {
     Private { from_id: UserId, message: String },
     Error { reason: String },
 }
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub enum Algorithm {
+    #[serde(rename = "RSA-1024")]
+    Rsa1024,
+    #[serde(rename = "RSA-2048")]
+    Rsa2048,
+    #[serde(rename = "RSA-4096")]
+    Rsa4096,
+    #[serde(rename = "Ed25519")]
+    Ed25519,
+}
+impl Algorithm {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Algorithm::Rsa1024 => "RSA-1024",
+            Algorithm::Rsa2048 => "RSA-2048",
+            Algorithm::Rsa4096 => "RSA-4096",
+            Algorithm::Ed25519 => "Ed25519",
+        }
+    }
+}
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RegistrationRequest {
     pub email: String,
     pub password: String,
     pub public_key: String,
+    pub algorithm: Algorithm,
     pub username: String,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]

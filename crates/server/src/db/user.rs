@@ -1,6 +1,6 @@
 use crate::error::{Error, Result};
 use crate::types::{User, UserIdentifier};
-use shared::types::UserId;
+use shared::types::{Algorithm, UserId};
 use sqlx::{Error as SqlxError, PgPool, Row, error::ErrorKind};
 
 pub async fn create_user(
@@ -9,14 +9,16 @@ pub async fn create_user(
     email: &str,
     password_hash: &str,
     public_key: &str,
+    algorithm: &Algorithm,
 ) -> Result<UserId> {
-    let query = "INSERT INTO users (username, email, password_hash, public_key) VALUES ($1, $2, $3, $4) RETURNING id";
+    let query = "INSERT INTO users (username, email, password_hash, public_key, algorithm) VALUES ($1, $2, $3, $4, $5) RETURNING id";
 
     let row = sqlx::query(query)
-        .bind(&username)
-        .bind(&email)
-        .bind(&password_hash)
-        .bind(&public_key)
+        .bind(username)
+        .bind(email)
+        .bind(password_hash)
+        .bind(public_key)
+        .bind(algorithm.as_str())
         .fetch_one(pool)
         .await
         .map_err(|e| match e {

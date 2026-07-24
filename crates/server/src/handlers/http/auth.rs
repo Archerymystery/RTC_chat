@@ -1,4 +1,3 @@
-use crate::utils::is_email;
 use crate::{
     auth::create_token,
     db::{
@@ -9,6 +8,7 @@ use crate::{
     error::Error,
     state::SharedState,
     types::{ResendCodeStatus, UserIdentifier, VerifyCodeStatus},
+    utils::is_email,
 };
 use axum::{Json, extract::State, http::StatusCode, response::IntoResponse};
 use bcrypt::{hash, verify};
@@ -46,6 +46,7 @@ pub async fn registration_handler(
         &payload.email,
         &password_hash,
         &payload.public_key,
+        &payload.algorithm,
     )
     .await
     {
