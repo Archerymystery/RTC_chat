@@ -2082,9 +2082,7 @@ dependencies = [
  "futures-util",
  "jsonwebtoken",
  "lettre",
- "once_cell",
  "rand 0.10.0",
- "regex",
  "rustls",
  "serde",
  "serde_json",
@@ -2131,6 +2129,8 @@ dependencies = [
 name = "shared"
 version = "0.1.0"
 dependencies = [
+ "once_cell",
+ "regex",
  "serde",
 ]
 
