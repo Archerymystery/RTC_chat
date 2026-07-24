@@ -27,6 +27,8 @@ pub enum RegistrationResponse {
     Success { user_id: UserId },
     UsernameTaken,
     EmailTaken,
+    InvalidEmail,
+    InvalidPassword,
     InternalServerError,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -1,3 +1,4 @@
+use crate::utils::is_email;
 use crate::{
     auth::create_token,
     db::{
@@ -22,6 +23,12 @@ pub async fn registration_handler(
     State(state): State<SharedState>,
     Json(payload): Json<RegistrationRequest>,
 ) -> impl IntoResponse {
+    if !is_email(&payload.email) {
+        return (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            Json(RegistrationResponse::InvalidEmail),
+        );
+    }
     let password_hash = match hash(payload.password, 15) {
         Ok(h) => h,
         Err(e) => {
