@@ -3,7 +3,8 @@ CREATE TABLE users(
     username VARCHAR(50) NOT NULL UNIQUE,
     email VARCHAR(255) NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
-    public_key TEXT NOT NULL UNIQUE,
+    public_key TEXT NOT NULL,
+    algorithm VARCHAR(32) NOT NULL DEFAULT 'RSA-2048',
     is_verified BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 )
