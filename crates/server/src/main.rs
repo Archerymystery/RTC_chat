@@ -6,7 +6,6 @@ mod handlers;
 mod routes;
 mod state;
 mod types;
-mod utils;
 use state::AppState;
 
 #[tokio::main]

@@ -8,14 +8,16 @@ use crate::{
     error::Error,
     state::SharedState,
     types::{ResendCodeStatus, UserIdentifier, VerifyCodeStatus},
-    utils::is_email,
 };
 use axum::{Json, extract::State, http::StatusCode, response::IntoResponse};
 use bcrypt::{hash, verify};
 use rand::{self, RngExt};
-use shared::types::{
-    LoginRequest, LoginResponse, RegistrationRequest, RegistrationResponse, ResendRequest,
-    ResendResponse, VerifyRequest, VerifyResponse,
+use shared::{
+    types::{
+        LoginRequest, LoginResponse, RegistrationRequest, RegistrationResponse, ResendRequest,
+        ResendResponse, VerifyRequest, VerifyResponse,
+    },
+    utils::is_email,
 };
 use tracing::{error, warn};
 
