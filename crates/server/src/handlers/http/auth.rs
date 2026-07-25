@@ -17,7 +17,9 @@ use shared::{
         LoginRequest, LoginResponse, RegistrationFieldError, RegistrationRequest,
         RegistrationResponse, ResendRequest, ResendResponse, VerifyRequest, VerifyResponse,
     },
-    utils::{is_email, validate_password},
+    utils::{
+        is_email, validate_display_name, validate_password, validate_pub_key, validate_username,
+    },
 };
 use tracing::{error, warn};
 
@@ -31,6 +33,15 @@ pub async fn registration_handler(
     }
     if let Err(errors) = validate_password(&payload.password) {
         validation_errors.push(RegistrationFieldError::InvalidPassword { errors });
+    }
+    if let Err(errors) = validate_username(&payload.username) {
+        validation_errors.push(RegistrationFieldError::InvalidUsername { errors });
+    }
+    if let Err(errors) = validate_display_name(&payload.display_name) {
+        validation_errors.push(RegistrationFieldError::InvalidDisplayName { errors });
+    }
+    if let Err(error) = validate_pub_key(&payload.public_key, &payload.algorithm) {
+        validation_errors.push(RegistrationFieldError::InvalidKey { error });
     }
     if !validation_errors.is_empty() {
         return (

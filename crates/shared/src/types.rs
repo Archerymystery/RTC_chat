@@ -23,8 +23,6 @@ pub enum Algorithm {
     Rsa2048,
     #[serde(rename = "RSA-4096")]
     Rsa4096,
-    #[serde(rename = "Ed25519")]
-    Ed25519,
 }
 impl Algorithm {
     pub fn as_str(&self) -> &'static str {
@@ -32,7 +30,6 @@ impl Algorithm {
             Algorithm::Rsa1024 => "RSA-1024",
             Algorithm::Rsa2048 => "RSA-2048",
             Algorithm::Rsa4096 => "RSA-4096",
-            Algorithm::Ed25519 => "Ed25519",
         }
     }
 }
@@ -54,9 +51,29 @@ pub enum PasswordError {
     MissingSpecialChar,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum UsernameError {
+    TooShort { min: usize, actual: usize },
+    TooLong { max: usize, actual: usize },
+    ProhibitedCharacters { chars: Vec<char> },
+}
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum DisplayNameError {
+    TooShort { min: usize, actual: usize },
+    TooLong { max: usize, actual: usize },
+}
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum KeyError {
+    InvalidPem,
+    WrongKeySize { expected: usize, actual: usize },
+    UnsupportedForAlgorithm,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub enum RegistrationFieldError {
     InvalidEmail,
     InvalidPassword { errors: Vec<PasswordError> },
+    InvalidUsername { errors: Vec<UsernameError> },
+    InvalidDisplayName { errors: Vec<DisplayNameError> },
+    InvalidKey { error: KeyError },
 }
 
 #[derive(Debug, Clone, Serialize)]
