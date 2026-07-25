@@ -30,7 +30,6 @@
       devShells.x86_64-linux.default = pkgs.mkShell {
         buildInputs = with pkgs; [
           rustToolchain
-          fish
           postgresql_16
           pkg-config
           openssl
