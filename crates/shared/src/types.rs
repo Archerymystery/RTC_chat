@@ -43,6 +43,7 @@ pub struct RegistrationRequest {
     pub public_key: String,
     pub algorithm: Algorithm,
     pub username: String,
+    pub display_name: String,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub enum PasswordError {

@@ -10,8 +10,9 @@ pub async fn create_user(
     password_hash: &str,
     public_key: &str,
     algorithm: &Algorithm,
+    display_name: &str,
 ) -> Result<UserId> {
-    let query = "INSERT INTO users (username, email, password_hash, public_key, algorithm) VALUES ($1, $2, $3, $4, $5) RETURNING id";
+    let query = "INSERT INTO users (username, email, password_hash, public_key, algorithm, display_name) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id";
 
     let row = sqlx::query(query)
         .bind(username)
@@ -19,6 +20,7 @@ pub async fn create_user(
         .bind(password_hash)
         .bind(public_key)
         .bind(algorithm.as_str())
+        .bind(display_name)
         .fetch_one(pool)
         .await
         .map_err(|e| match e {

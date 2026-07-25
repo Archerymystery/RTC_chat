@@ -58,6 +58,7 @@ pub async fn registration_handler(
         &password_hash,
         &payload.public_key,
         &payload.algorithm,
+        &payload.display_name,
     )
     .await
     {
