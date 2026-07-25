@@ -5,3 +5,4 @@ members = ["crates/client", "crates/server", "crates/shared"]
 [workspace.dependencies]
 tokio = { version = "1.12", features = ["full"] }
 serde = { version = "1", features = ["derive"] }
+rsa = { version = "0.9", features = ["pem"] }
