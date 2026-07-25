@@ -14,10 +14,10 @@ use bcrypt::{hash, verify};
 use rand::{self, RngExt};
 use shared::{
     types::{
-        LoginRequest, LoginResponse, RegistrationRequest, RegistrationResponse, ResendRequest,
-        ResendResponse, VerifyRequest, VerifyResponse,
+        LoginRequest, LoginResponse, RegistrationFieldError, RegistrationRequest,
+        RegistrationResponse, ResendRequest, ResendResponse, VerifyRequest, VerifyResponse,
     },
-    utils::is_email,
+    utils::{is_email, validate_password},
 };
 use tracing::{error, warn};
 
@@ -25,10 +25,19 @@ pub async fn registration_handler(
     State(state): State<SharedState>,
     Json(payload): Json<RegistrationRequest>,
 ) -> impl IntoResponse {
+    let mut validation_errors: Vec<RegistrationFieldError> = vec![];
     if !is_email(&payload.email) {
+        validation_errors.push(RegistrationFieldError::InvalidEmail);
+    }
+    if let Err(errors) = validate_password(&payload.password) {
+        validation_errors.push(RegistrationFieldError::InvalidPassword { errors });
+    }
+    if !validation_errors.is_empty() {
         return (
             StatusCode::UNPROCESSABLE_ENTITY,
-            Json(RegistrationResponse::InvalidEmail),
+            Json(RegistrationResponse::ValidationFailed {
+                errors: validation_errors,
+            }),
         );
     }
     let password_hash = match hash(payload.password, 15) {

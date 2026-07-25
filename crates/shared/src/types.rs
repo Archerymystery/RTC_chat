@@ -44,13 +44,26 @@ pub struct RegistrationRequest {
     pub algorithm: Algorithm,
     pub username: String,
 }
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum PasswordError {
+    TooShort { min: usize, actual: usize },
+    MissingUppercase,
+    MissingLowercase,
+    MissingDigit,
+    MissingSpecialChar,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum RegistrationFieldError {
+    InvalidEmail,
+    InvalidPassword { errors: Vec<PasswordError> },
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub enum RegistrationResponse {
     Success { user_id: UserId },
     UsernameTaken,
     EmailTaken,
-    InvalidEmail,
-    InvalidPassword,
+    ValidationFailed { errors: Vec<RegistrationFieldError> },
     InternalServerError,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
