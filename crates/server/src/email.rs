@@ -1,6 +1,6 @@
 use crate::error::{Error, Result};
 use lettre::transport::smtp::authentication::Credentials;
-use lettre::{Address, Message, SmtpTransport, Transport};
+use lettre::{Message, SmtpTransport, Transport};
 use tracing::{error, warn};
 
 pub async fn send_code(mailer: &SmtpTransport, email: &str, code: &str) -> Result<()> {
